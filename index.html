@@ -839,6 +839,42 @@ main{padding:16px;max-width:640px;margin:0 auto;}
   gap:10px;
   flex-wrap:wrap;
 }
+.export-block{margin:0 0 14px;}
+.export-btn{
+  width:100%;
+  background:var(--card-2);
+  border:1px solid var(--line);
+  color:var(--text);
+  border-radius:12px;
+  padding:16px;
+  font-size:16px;
+  cursor:pointer;
+  font-family:'Inter',sans-serif;
+  touch-action:manipulation;
+}
+.import-block{margin-top:12px;}
+#importText{
+  width:100%;
+  margin-bottom:10px;
+  background:var(--card);
+  border:1px solid var(--line);
+  color:var(--text);
+  border-radius:10px;
+  padding:10px;
+  font-size:14px;
+  font-family:'Inter',sans-serif;
+}
+#exportText{
+  width:100%;
+  margin-top:10px;
+  background:var(--card);
+  border:1px solid var(--line);
+  color:var(--muted);
+  border-radius:10px;
+  padding:10px;
+  font-size:13px;
+  font-family:monospace;
+}
 .hi-edit-btn, .hi-share-btn, .hi-delete-btn{
   background:var(--card-2);
   border:1px solid var(--line);
@@ -960,77 +996,12 @@ main{padding:16px;max-width:640px;margin:0 auto;}
 <div class="toast" id="toast"></div>
 
 <script>
+// A brand-new install starts with three named days and no exercises — everyone builds their
+// own program. (Existing data is never touched by this: it only seeds a completely empty store.)
 const DEFAULT_PROGRAM = [
-  {
-    id:'day1', label:'Грудь + Спина',
-    exercises:[
-      {id:'d1e1', name:'Подтягивания широким хватом (классика/резина)', sets:4,
-        components:[{key:'a', label:'Повторения', target:'8-10', weight:true, bodyweightOption:true}]},
-      {id:'d1e2', name:'Жим штанги лёжа на горизонтальной скамье', sets:4,
-        components:[{key:'a', label:'', target:'8-10', weight:true}]},
-      {id:'d1e3', name:'Тяга верхнего блока к груди', sets:3,
-        components:[{key:'a', label:'', target:'10-12', weight:true}]},
-      {id:'d1e4', name:'Жим гантелей на наклонной скамье (+30°)', sets:3,
-        components:[{key:'a', label:'', target:'10-12', weight:true}]},
-      {id:'d1e5', name:'Тяга нижнего блока', sets:3,
-        components:[{key:'a', label:'', target:'10-12', weight:true}]},
-      {id:'d1e6', name:'Сведение рук в тренажёре (пек-дек)', sets:3,
-        components:[{key:'a', label:'', target:'12-15', weight:true}]},
-      {id:'d1e7', name:'Пресс — суперсет: подъём коленей в висе + боковая планка', tag:'СУПЕРСЕТ', sets:3,
-        components:[
-          {key:'a', label:'Подъём коленей', target:'12-15', weight:true, bodyweightOption:true},
-          {key:'b', label:'Планка вправо', target:'30 сек', weight:false},
-          {key:'c', label:'Планка влево', target:'30 сек', weight:false}
-        ]}
-    ]
-  },
-  {
-    id:'day2', label:'Ноги',
-    exercises:[
-      {id:'d2e1', name:'Приседания в Гакк-тренажёре', sets:4,
-        components:[{key:'a', label:'', target:'8-12', weight:true}]},
-      {id:'d2e2', name:'Румынская тяга со штангой', sets:3,
-        components:[{key:'a', label:'', target:'10-12', weight:true}]},
-      {id:'d2e3', name:'Суперсет: жим ногами + разгибание ног сидя', tag:'СУПЕРСЕТ', sets:3,
-        components:[
-          {key:'a', label:'Жим ногами', target:'12-15', weight:true},
-          {key:'b', label:'Разгибание ног', target:'12-15', weight:true}
-        ]},
-      {id:'d2e4', name:'Сгибание ног лёжа в тренажёре', sets:3,
-        components:[{key:'a', label:'', target:'12-15', weight:true}]},
-      {id:'d2e5', name:'Подъём на носки стоя в тренажёре', sets:4,
-        components:[{key:'a', label:'', target:'15-20', weight:true}]}
-    ]
-  },
-  {
-    id:'day3', label:'Дельты + Руки',
-    exercises:[
-      {id:'d3e1', name:'Пек-дек на заднюю дельту', tag:'ДРОПСЕТ', sets:4,
-        components:[
-          {key:'a', label:'Рабочий вес', target:'12-15', weight:true},
-          {key:'b', label:'Дропсет (−20–30%)', target:'10-12', weight:true}
-        ]},
-      {id:'d3e2', name:'Жим штанги/гантелей вверх над головой сидя', sets:4,
-        components:[{key:'a', label:'', target:'8-12', weight:true}]},
-      {id:'d3e3', name:'Махи с гантелями в стороны сидя', sets:3,
-        components:[{key:'a', label:'', target:'12-15', weight:true}]},
-      {id:'d3e4', name:'Французский жим', sets:3,
-        components:[{key:'a', label:'', target:'10-12', weight:true}]},
-      {id:'d3e5', name:'Подъём штанги на бицепс стоя', sets:3,
-        components:[{key:'a', label:'', target:'8-12', weight:true}]},
-      {id:'d3e6', name:'Суперсет: кроссовер на трицепс + молотки с гантелями', tag:'СУПЕРСЕТ', sets:3,
-        components:[
-          {key:'a', label:'Кроссовер (трицепс)', target:'12-15', weight:true},
-          {key:'b', label:'Молотки (на руку)', target:'10-12', weight:true}
-        ]},
-      {id:'d3e7', name:'Пресс — круг: скручивания лёжа + свеча + планка', tag:'КРУГ БЕЗ ОТДЫХА', sets:3,
-        components:[
-          {key:'a', label:'Скручивания лёжа', target:'15-20', weight:true, bodyweightOption:true},
-          {key:'b', label:'Свеча', target:'12-15', weight:true, bodyweightOption:true},
-          {key:'c', label:'Планка', target:'40-60 сек', weight:false}
-        ]}
-    ]
-  }
+  {id:'day1', label:'Грудь + Спина', exercises:[]},
+  {id:'day2', label:'Ноги', exercises:[]},
+  {id:'day3', label:'Дельты + Руки', exercises:[]}
 ];
 const DAY_IDS = ['day1','day2','day3'];
 
@@ -1064,6 +1035,7 @@ function ensureStoreDefaults(s){
   if(!s.deletedExercises) s.deletedExercises = {};
   if(!s.deletedSessions) s.deletedSessions = {};
   if(!s.drafts) s.drafts = {};
+  if(!s.draftDates) s.draftDates = {};
   if(!s.sessions) s.sessions = [];
   if(!s.lastByDay) s.lastByDay = {};
   if(!s.records) s.records = {};
@@ -1159,7 +1131,7 @@ function mergeStores(a, b){
   // copy (already in `merged` via primary) is a perfectly fine choice, nothing to union here.
 
   merged.updatedAt = Date.now();
-  return merged;
+  return ensureStoreDefaults(merged);
 }
 
 function defaultStore(){
@@ -1328,7 +1300,7 @@ let domDayId = null;
 
 function captureOutgoingDraft(){
   if(domDayId){
-    try{ store.drafts[domDayId] = collectDayData(domDayId).data; }catch(e){}
+    try{ setDraft(domDayId, collectDayData(domDayId).data); }catch(e){}
   }
 }
 
@@ -1359,14 +1331,28 @@ function logBodyweight(date, weight){
   else store.bodyweightLog.push({date, weight});
 }
 
+function applyBodyweight(announce){
+  const v = Number(String(bwInput.value).replace(',', '.'));
+  if(!(v > 0)) return;
+  store.settings.bodyweight = v;
+  logBodyweight(todayStr(), v);
+  saveStore(store);
+  if(announce) showToast(`Вес обновлён: ${v} кг`);
+}
+// On a phone `change` only fires when the field loses focus, so closing the app right after
+// typing a weight used to lose it. Also save shortly after typing stops — but only for a
+// plausible weight, so a half-typed "8" on its way to "80,8" never lands in the chart.
+let bwTypingTimer = null;
+bwInput.addEventListener('input', ()=>{
+  clearTimeout(bwTypingTimer);
+  bwTypingTimer = setTimeout(()=>{
+    const v = Number(String(bwInput.value).replace(',', '.'));
+    if(v >= 30 && v <= 300) applyBodyweight(false);
+  }, 700);
+});
 bwInput.onchange = ()=>{
-  const v = Number(bwInput.value);
-  if(v > 0){
-    store.settings.bodyweight = v;
-    logBodyweight(todayStr(), v);
-    saveStore(store);
-    showToast(`Вес обновлён: ${v} кг`);
-  }
+  clearTimeout(bwTypingTimer);
+  applyBodyweight(true);
 };
 
 function renderTabs(){
@@ -1523,10 +1509,33 @@ function addExerciseFormHTML(dayId){
   `;
 }
 
+// "Выполнено" only means something on the day it was ticked. Weights and reps carry over
+// as a hint for the next session, but completion marks from an earlier day must not —
+// otherwise a fresh workout opens already showing 19 of 19 sets done.
+function withoutDone(set){
+  if(set && set.__done){
+    const copy = Object.assign({}, set);
+    delete copy.__done;
+    return copy;
+  }
+  return set;
+}
+function setDraft(dayId, data){
+  store.drafts[dayId] = data;
+  if(!store.draftDates) store.draftDates = {};
+  store.draftDates[dayId] = todayStr();
+}
+function getDraftSet(dayId, exId, setNum){
+  const dd = store.drafts && store.drafts[dayId];
+  const d = dd && dd[exId] && dd[exId][setNum];
+  if(!d) return d;
+  return (store.draftDates || {})[dayId] === todayStr() ? d : withoutDone(d);
+}
 function getEffectiveSet(dayId, exId, setNum){
-  const draftSet = store.drafts[dayId] && store.drafts[dayId][exId] && store.drafts[dayId][exId][setNum];
+  const draftSet = getDraftSet(dayId, exId, setNum);
   if(draftSet && Object.keys(draftSet).length) return draftSet;
-  return store.lastByDay[dayId] && store.lastByDay[dayId][exId] && store.lastByDay[dayId][exId][setNum];
+  const last = store.lastByDay[dayId] && store.lastByDay[dayId][exId] && store.lastByDay[dayId][exId][setNum];
+  return withoutDone(last);
 }
 
 function startWorkoutMode(dayId, exIndex){
@@ -1738,7 +1747,7 @@ function renderWorkoutMode(){
       <div class="wm-set-label">Подход ${s} из ${ex.sets}</div>
       <div class="wm-card">${compsHTML}</div>
       <label class="wm-done-btn ${doneChecked ? 'wm-done-checked' : ''}">
-        <input type="checkbox" data-doneref="${ex.id}__${s}" ${doneChecked} style="display:none" onchange="this.closest('.wm-done-btn').classList.toggle('wm-done-checked', this.checked)">
+        <input type="checkbox" data-doneref="${ex.id}__${s}" ${doneChecked} style="display:none" onchange="const l=this.closest('.wm-done-btn'); l.classList.toggle('wm-done-checked', this.checked); l.querySelector('span').textContent = this.checked ? '✓ подход выполнен' : 'отметить подход выполненным'">
         <span>${doneChecked ? '✓ подход выполнен' : 'отметить подход выполненным'}</span>
       </label>
       <div class="wm-nav-row">
@@ -1789,10 +1798,14 @@ function renderDay(dayId){
         if(eff && eff.__done) doneSets++;
       }
     });
-    html += `<button type="button" class="wm-day-start-btn" onclick="startWorkoutModeForDay('${dayId}')">
-      🏋 Начать тренировку
-      <span class="wm-day-start-sub">${doneSets} из ${totalSets} подходов выполнено</span>
-    </button>`;
+    if(totalSets > 0){
+      html += `<button type="button" class="wm-day-start-btn" onclick="startWorkoutModeForDay('${dayId}')">
+        🏋 Начать тренировку
+        <span class="wm-day-start-sub">${doneSets} из ${totalSets} подходов выполнено</span>
+      </button>`;
+    }else{
+      html += `<div class="empty">В этом дне пока нет упражнений. Нажми «Редактировать день» и добавь первое.</div>`;
+    }
   }
 
   day.exercises.forEach((ex, exIndex)=>{
@@ -1929,7 +1942,7 @@ function deleteSet(dayId, exId, setIndex){
   // Capture whatever is live in the DOM right now (still under the OLD numbering)
   // before anything shifts, so typed-but-unsaved values move with the reindex too.
   if(domDayId === dayId){
-    try{ store.drafts[dayId] = collectDayData(dayId).data; }catch(e){ store.drafts[dayId] = store.drafts[dayId] || {}; }
+    try{ setDraft(dayId, collectDayData(dayId).data); }catch(e){ store.drafts[dayId] = store.drafts[dayId] || {}; }
   }
   if(!store.lastByDay[dayId]) store.lastByDay[dayId] = {};
 
@@ -2123,7 +2136,7 @@ function collectDayData(dayId){
       // currently on screen (every other set, or every other exercise) falls back to
       // whatever was last captured into the draft cache while it WAS on screen, so
       // "Сохранить тренировку" still sees the whole day, not just the visible set.
-      const draftSetData = dayDraft[ex.id] && dayDraft[ex.id][s];
+      const draftSetData = getDraftSet(dayId, ex.id, s);
       ex.components.forEach(comp=>{
         const entry = {};
         if(comp.bodyweightOption){
@@ -2283,6 +2296,9 @@ function saveCurrentDay(){
 
   const existingIdx = store.sessions.findIndex(s=>s.dayId===dayId && s.date===currentDate);
   const session = {date: currentDate, dayId, dayLabel, data, tonnage: tons, exerciseMeta};
+  // A fresh save for this day+date supersedes any earlier deletion of the same slot —
+  // otherwise the old deletion marker would strip the new record out on the next sync.
+  delete store.deletedSessions[dayId + '__' + currentDate];
   if(existingIdx >= 0){
     store.sessions[existingIdx] = session;
   }else{
@@ -2607,6 +2623,88 @@ async function shareResult({ blob, filename, text, title }){
   showToast(blob ? 'Картинка сохранена — отправь её вручную' : 'Не получилось поделиться', 4200);
 }
 
+// Whole history/program as one block of text — a backup you can paste into a chat or a
+// note, so nothing depends on this one phone's storage staying intact.
+function exportData(){
+  const box = document.getElementById('exportBox');
+  const ta = document.getElementById('exportText');
+  if(!box || !ta) return;
+  const text = JSON.stringify({
+    exportedAt: new Date().toISOString(),
+    sessions: store.sessions,
+    program: store.program,
+    dayOrder: store.dayOrder,
+    lastByDay: store.lastByDay,
+    records: store.records,
+    bodyweightLog: store.bodyweightLog,
+    settings: store.settings
+  });
+  ta.value = text;
+  box.style.display = 'block';
+  ta.focus();
+  ta.select();
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(
+        ()=> showToast('Скопировано — вставь в чат', 3200),
+        ()=> showToast('Выдели текст ниже и скопируй вручную', 3600)
+      );
+      return;
+    }
+  }catch(e){}
+  let ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){}
+  showToast(ok ? 'Скопировано — вставь в чат' : 'Выдели текст ниже и скопируй вручную', 3600);
+}
+window.exportData = exportData;
+
+// Restores from text produced by exportData(). Purely additive: sessions, program days and
+// exercises, records and weight entries missing here get added; nothing existing is
+// overwritten or removed. Anything in the pasted data also clears a stale deletion marker,
+// so a record you deleted earlier actually comes back when you restore it on purpose.
+function importData(){
+  const ta = document.getElementById('importText');
+  const raw = ta ? ta.value.trim() : '';
+  if(!raw){ showToast('Сначала вставь текст экспорта в поле выше', 3200); return; }
+  let inc;
+  try{ inc = JSON.parse(raw); }catch(e){ inc = null; }
+  if(!inc || typeof inc !== 'object' || !Array.isArray(inc.sessions)){
+    showToast('Не получилось прочитать — скопируй экспорт целиком', 3600);
+    return;
+  }
+  const incoming = ensureStoreDefaults({
+    sessions: inc.sessions,
+    program: inc.program && typeof inc.program === 'object' ? inc.program : undefined,
+    dayOrder: Array.isArray(inc.dayOrder) ? inc.dayOrder : undefined,
+    lastByDay: inc.lastByDay || {},
+    records: inc.records || {},
+    bodyweightLog: Array.isArray(inc.bodyweightLog) ? inc.bodyweightLog : [],
+    settings: inc.settings,
+    updatedAt: 0
+  });
+  const sessionsBefore = store.sessions.length;
+  const daysBefore = store.dayOrder.length;
+  inc.sessions.forEach(x=>{ if(x && x.dayId && x.date) delete store.deletedSessions[x.dayId + '__' + x.date]; });
+  Object.keys(incoming.program || {}).forEach(dayId=>{
+    delete store.deletedDays[dayId];
+    ((incoming.program[dayId] || {}).exercises || []).forEach(ex=>{
+      delete store.deletedExercises[dayId + '::' + ex.id];
+    });
+  });
+  const merged = mergeStores(store, incoming);
+  Object.keys(incoming.lastByDay || {}).forEach(dayId=>{
+    if(!merged.lastByDay[dayId]) merged.lastByDay[dayId] = incoming.lastByDay[dayId];
+  });
+  store = merged;
+  saveStore(store);
+  if(ta) ta.value = '';
+  const addedSessions = store.sessions.length - sessionsBefore;
+  const addedDays = store.dayOrder.length - daysBefore;
+  render();
+  showToast(`Загружено: записей +${addedSessions}, дней +${addedDays}`, 4200);
+}
+window.importData = importData;
+
 function sessionKeyOf(s){
   return s.dayId + '__' + s.date;
 }
@@ -2628,6 +2726,14 @@ function renderHistory(){
     <select id="progressSelect">${optionsHtml}</select>
     <div class="chart-wrap" id="chartWrap"></div>
     <button type="button" class="share-chart-btn" id="shareChartBtn">Поделиться графиком</button>
+  </div>`;
+  html += `<div class="export-block">
+    <button type="button" class="export-btn" onclick="exportData()">Экспорт данных (скопировать)</button>
+    <div id="exportBox" style="display:none"><textarea id="exportText" readonly rows="6"></textarea></div>
+    <div class="import-block">
+      <textarea id="importText" rows="3" placeholder="Сюда вставь скопированный текст экспорта"></textarea>
+      <button type="button" class="export-btn" onclick="importData()">Загрузить данные</button>
+    </div>
   </div>`;
 
   if(!sessions.length){
@@ -2713,6 +2819,7 @@ function renderHistory(){
         const oldKey = sessionKeyOf(live);
         live.date = newDate;
         delete store.deletedSessions[oldKey];
+        delete store.deletedSessions[sessionKeyOf(live)];
         saveStore(store);
         showToast('Дата обновлена');
         renderHistory();
@@ -2891,7 +2998,7 @@ function scheduleDraftPersist(){
   if(!domDayId) return;
   clearTimeout(draftPersistTimer);
   draftPersistTimer = setTimeout(()=>{
-    try{ store.drafts[domDayId] = collectDayData(domDayId).data; }catch(e){ return; }
+    try{ setDraft(domDayId, collectDayData(domDayId).data); }catch(e){ return; }
     saveStore(store);
   }, 500);
 }
