@@ -353,7 +353,7 @@ main{padding:16px;max-width:640px;margin:0 auto;}
   line-height:1.2;
 }
 .wm-set-label{
-  color:var(--rust);
+  color:#F0A077;
   font-family:'Oswald',sans-serif;
   font-weight:600;
   font-size:22px;
@@ -448,27 +448,12 @@ main{padding:16px;max-width:640px;margin:0 auto;}
   -webkit-appearance:none;
   margin:0;
 }
-.wm-done-btn{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:10px;
-  background:var(--card-2);
-  border:2px solid var(--ok);
-  color:var(--ok);
-  border-radius:16px;
-  padding:24px;
-  font-family:'Oswald',sans-serif;
-  font-weight:700;
-  font-size:19px;
-  text-transform:uppercase;
-  cursor:pointer;
-  margin-bottom:20px;
-  touch-action:manipulation;
-}
-.wm-done-btn.wm-done-checked{
-  background:var(--ok);
-  color:#0c2f0f;
+@media (max-width:420px){
+  .wm-card{padding-inline:10px;}
+  .wm-stepper{padding-inline:8px;}
+  .wm-stepper-controls{gap:4px;}
+  .wm-stepper-controls button{width:52px;}
+  .wm-nav-row .wm-nav-btn{padding:18px 10px;}
 }
 .wm-nav-row{
   display:flex;
@@ -488,6 +473,7 @@ main{padding:16px;max-width:640px;margin:0 auto;}
 }
 .wm-nav-btn:disabled{opacity:.35;}
 .wm-nav-primary{
+  flex:2.5;
   background:var(--rust);
   border-color:var(--rust);
   color:#fff;
@@ -1105,14 +1091,21 @@ function mergeStores(a, b){
     );
   });
 
-  const sessionKey = s => s.dayId + '__' + s.date;
-  merged.sessions = merged.sessions.filter(s => !merged.deletedSessions[sessionKey(s)]);
-  const seenSessions = new Set(merged.sessions.map(sessionKey));
-  (secondary.sessions || []).forEach(s=>{
-    const k = sessionKey(s);
-    if(merged.deletedSessions[k]) return;
-    if(!seenSessions.has(k)){ merged.sessions.push(s); seenSessions.add(k); }
-  });
+  const byId = new Map();
+  for(const session of [...merged.sessions, ...(secondary.sessions || [])]){
+    const id = session.id || sessionKeyOf(session);
+    const previous = byId.get(id);
+    if(!previous || (session.updatedAt || 0) > (previous.updatedAt || 0)) byId.set(id, session);
+  }
+  const bySlot = new Map();
+  for(const session of byId.values()){
+    const key = sessionKeyOf(session);
+    const revision = session.updatedAt || 0;
+    if(merged.deletedSessions[key] && merged.deletedSessions[key] >= revision) continue;
+    const previous = bySlot.get(key);
+    if(!previous || revision > (previous.updatedAt || 0)) bySlot.set(key, session);
+  }
+  merged.sessions = Array.from(bySlot.values());
 
   Object.keys(secondary.records || {}).forEach(k=>{
     const have = merged.records[k];
@@ -1579,6 +1572,20 @@ function exitWorkoutMode(){
 }
 window.exitWorkoutMode = exitWorkoutMode;
 
+function wmCompleteSet(){
+  if(!workoutMode) return;
+  const {dayId, exIndex, setIndex} = workoutMode;
+  const ex = getDay(dayId).exercises[exIndex];
+  const {data} = collectDayData(dayId);
+  data[ex.id][setIndex] ||= {};
+  data[ex.id][setIndex].__done = true;
+  setDraft(dayId, data);
+  saveStore(store);
+  clearTimeout(draftPersistTimer);
+  domDayId = null;
+  wmGoToSet(1);
+}
+
 function wmGoToSet(delta){
   if(!workoutMode) return;
   const day = getDay(workoutMode.dayId);
@@ -1721,7 +1728,6 @@ function renderWorkoutMode(){
   const s = Math.min(Math.max(workoutMode.setIndex, 1), ex.sets);
   workoutMode.setIndex = s;
   const effectiveSet = getEffectiveSet(dayId, ex.id, s);
-  const doneChecked = effectiveSet && effectiveSet.__done ? 'checked' : '';
   const isLastSet = s === ex.sets;
   const isLastExercise = exIndex === day.exercises.length - 1;
 
@@ -1744,15 +1750,11 @@ function renderWorkoutMode(){
       </div>
       <div class="wm-dots">${dots}</div>
       <div class="wm-ex-name">${escapeHTML(ex.name)}</div>
-      <div class="wm-set-label">Подход ${s} из ${ex.sets}</div>
+      <div class="wm-set-label">Подход ${s} из ${ex.sets}${effectiveSet?.__done ? ' · выполнен ✓' : ''}</div>
       <div class="wm-card">${compsHTML}</div>
-      <label class="wm-done-btn ${doneChecked ? 'wm-done-checked' : ''}">
-        <input type="checkbox" data-doneref="${ex.id}__${s}" ${doneChecked} style="display:none" onchange="const l=this.closest('.wm-done-btn'); l.classList.toggle('wm-done-checked', this.checked); l.querySelector('span').textContent = this.checked ? '✓ подход выполнен' : 'отметить подход выполненным'">
-        <span>${doneChecked ? '✓ подход выполнен' : 'отметить подход выполненным'}</span>
-      </label>
       <div class="wm-nav-row">
-        <button type="button" class="wm-nav-btn" onclick="wmGoToSet(-1)" ${s===1 && exIndex===0 ? 'disabled' : ''}>‹ Пред. подход</button>
-        <button type="button" class="wm-nav-btn wm-nav-primary" onclick="${isLastSet ? 'wmNextExercise()' : 'wmGoToSet(1)'}">${isLastSet ? (isLastExercise ? 'Готово ✓' : 'Дальше упражнение ›') : 'След. подход ›'}</button>
+        <button type="button" class="wm-nav-btn" onclick="wmGoToSet(-1)" ${s===1 && exIndex===0 ? 'disabled' : ''}>‹ Назад</button>
+        <button type="button" class="wm-nav-btn wm-nav-primary" onclick="wmCompleteSet()">${isLastSet && isLastExercise ? 'Завершить и к списку ✓' : 'Завершить подход →'}</button>
       </div>
     </div>
   `;
@@ -2279,6 +2281,7 @@ function showUndoToast(msg, undoFn, ms=5000){
 function saveCurrentDay(){
   const dayId = activeTab;
   const {data, hasAny} = collectDayData(dayId);
+  if(!currentDate){ showToast('Выбери дату тренировки'); return; }
   if(!hasAny){
     showToast('Пусто — заполни хоть один подход перед сохранением');
     return;
@@ -2295,7 +2298,11 @@ function saveCurrentDay(){
   const prevTon = prevTonSessions.length ? prevTonSessions[0].tonnage : null;
 
   const existingIdx = store.sessions.findIndex(s=>s.dayId===dayId && s.date===currentDate);
-  const session = {date: currentDate, dayId, dayLabel, data, tonnage: tons, exerciseMeta};
+  const previous = store.sessions[existingIdx];
+  const key = dayId + '__' + currentDate;
+  const id = previous ? (previous.id || key) : 'session-' + crypto.getRandomValues(new Uint32Array(4)).join('-');
+  const updatedAt = nextSessionRevision(previous, key);
+  const session = {id, updatedAt, date: currentDate, dayId, dayLabel, data, tonnage: tons, exerciseMeta};
   // A fresh save for this day+date supersedes any earlier deletion of the same slot —
   // otherwise the old deletion marker would strip the new record out on the next sync.
   delete store.deletedSessions[dayId + '__' + currentDate];
@@ -2662,13 +2669,34 @@ window.exportData = exportData;
 // exercises, records and weight entries missing here get added; nothing existing is
 // overwritten or removed. Anything in the pasted data also clears a stale deletion marker,
 // so a record you deleted earlier actually comes back when you restore it on purpose.
+function validExport(inc){
+  const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+  const valuesMatch = (v, test) => object(v) && Object.values(v).every(test);
+  const exercise = ex => object(ex) && typeof ex.name === 'string' &&
+    Array.isArray(ex.components) && ex.components.every(c => object(c) && typeof c.key === 'string');
+  const dayData = data => valuesMatch(data, sets => valuesMatch(sets, object));
+  return object(inc) && Array.isArray(inc.sessions) && inc.sessions.every(s =>
+    object(s) && typeof s.dayId === 'string' && s.dayId && typeof s.date === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(s.date) && dayData(s.data) &&
+    (s.updatedAt == null || Number.isSafeInteger(s.updatedAt)) &&
+    (s.tonnage == null || Number.isFinite(s.tonnage)) &&
+    (s.exerciseMeta == null || valuesMatch(s.exerciseMeta, exercise))) &&
+    (inc.program == null || valuesMatch(inc.program, d => object(d) && Array.isArray(d.exercises) &&
+      d.exercises.every(ex => exercise(ex) && typeof ex.id === 'string' && Number.isInteger(ex.sets)))) &&
+    (inc.dayOrder == null || Array.isArray(inc.dayOrder) && inc.dayOrder.every(id => typeof id === 'string')) &&
+    (inc.settings == null || object(inc.settings)) &&
+    (inc.lastByDay == null || valuesMatch(inc.lastByDay, dayData)) &&
+    (inc.records == null || valuesMatch(inc.records, object)) &&
+    (inc.bodyweightLog == null || Array.isArray(inc.bodyweightLog) && inc.bodyweightLog.every(object));
+}
+
 function importData(){
   const ta = document.getElementById('importText');
   const raw = ta ? ta.value.trim() : '';
   if(!raw){ showToast('Сначала вставь текст экспорта в поле выше', 3200); return; }
   let inc;
   try{ inc = JSON.parse(raw); }catch(e){ inc = null; }
-  if(!inc || typeof inc !== 'object' || !Array.isArray(inc.sessions)){
+  if(!validExport(inc)){
     showToast('Не получилось прочитать — скопируй экспорт целиком', 3600);
     return;
   }
@@ -2684,7 +2712,15 @@ function importData(){
   });
   const sessionsBefore = store.sessions.length;
   const daysBefore = store.dayOrder.length;
-  inc.sessions.forEach(x=>{ if(x && x.dayId && x.date) delete store.deletedSessions[x.dayId + '__' + x.date]; });
+  inc.sessions.forEach(session=>{
+    const key = sessionKeyOf(session);
+    if(store.deletedSessions[key]){
+      session.updatedAt = nextSessionRevision(session, key);
+      delete store.deletedSessions[key];
+    }
+    const existing = store.sessions.find(s => sessionKeyOf(s) === key || (s.id && s.id === session.id));
+    if(existing) session.updatedAt = 0; // Imports only add missing workouts.
+  });
   Object.keys(incoming.program || {}).forEach(dayId=>{
     delete store.deletedDays[dayId];
     ((incoming.program[dayId] || {}).exercises || []).forEach(ex=>{
@@ -2707,6 +2743,9 @@ window.importData = importData;
 
 function sessionKeyOf(s){
   return s.dayId + '__' + s.date;
+}
+function nextSessionRevision(session, key){
+  return Math.max(Date.now(), (session?.updatedAt || 0) + 1, (store.deletedSessions[key] || 0) + 1);
 }
 function findSessionIndexByKey(key){
   return store.sessions.findIndex(x => sessionKeyOf(x) === key);
@@ -2817,8 +2856,10 @@ function renderHistory(){
           return;
         }
         const oldKey = sessionKeyOf(live);
+        live.id ||= oldKey;
+        live.updatedAt = nextSessionRevision(live, live.dayId + '__' + newDate);
+        store.deletedSessions[oldKey] = live.updatedAt;
         live.date = newDate;
-        delete store.deletedSessions[oldKey];
         delete store.deletedSessions[sessionKeyOf(live)];
         saveStore(store);
         showToast('Дата обновлена');
@@ -2833,10 +2874,11 @@ function renderHistory(){
         const removed = store.sessions[i];
         const key = sessionKeyOf(removed);
         store.sessions.splice(i, 1);
-        store.deletedSessions[key] = Date.now();
+        store.deletedSessions[key] = nextSessionRevision(removed, key);
         saveStore(store);
         renderHistory();
         showUndoToast('Запись удалена.', ()=>{
+          removed.updatedAt = nextSessionRevision(removed, key);
           delete store.deletedSessions[key];
           if(findSessionIndexByKey(key) === -1) store.sessions.push(removed);
           saveStore(store);
